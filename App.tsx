@@ -1,7 +1,8 @@
 import React, { useState, useMemo } from 'react';
 import { VERSES } from './constants';
 import { Language } from './types';
-import { Search, Sparkles, Quote, LayoutGrid, Table as TableIcon, Moon, Sun, Flower2, GripHorizontal, Languages } from 'lucide-react';
+import { Search, Sparkles, Quote, LayoutGrid, Table as TableIcon, Moon, Sun, Flower2, GripHorizontal, Languages, BookOpen } from 'lucide-react';
+import { BookReader } from './BookReader';
 
 // Elegant Quran Text Component
 const QuranText: React.FC<{ text: string }> = ({ text }) => {
@@ -28,7 +29,7 @@ const QuranText: React.FC<{ text: string }> = ({ text }) => {
   );
 };
 
-const App: React.FC = () => {
+const HomePage: React.FC<{ onOpenReader: () => void }> = ({ onOpenReader }) => {
   const [searchTerm, setSearchTerm] = useState('');
   const [viewMode, setViewMode] = useState<'grid' | 'table'>('grid');
   const [language, setLanguage] = useState<Language>('ar');
@@ -91,12 +92,21 @@ const App: React.FC = () => {
       <header className="relative pt-12 pb-16 px-4 md:px-8 text-center bg-white border-b border-stone-100">
         <div className="max-w-4xl mx-auto relative z-10">
           
-          {/* Header Language Toggle (Desktop mainly, though visible on mobile) */}
+          {/* Header Language Toggle */}
           <button 
             onClick={() => setLanguage(prev => prev === 'ar' ? 'ku' : 'ar')}
             className="absolute top-0 left-0 text-sm font-bold text-primary-900/60 hover:text-primary-900 transition-colors py-1 px-3 border border-stone-200 rounded-full hover:bg-stone-50"
           >
             {t.switchLang}
+          </button>
+          
+          {/* Book Reader Button (New Feature) */}
+          <button 
+            onClick={onOpenReader}
+            className="absolute top-0 right-0 flex items-center gap-2 text-sm font-bold text-accent-700 hover:text-accent-800 transition-colors py-1.5 px-3 bg-accent-50/50 hover:bg-accent-50 rounded-full border border-accent-200/50"
+          >
+            <BookOpen className="w-4 h-4" />
+            <span className="hidden sm:inline">الكتاب</span>
           </button>
 
           {/* Logo / Icon */}
@@ -306,6 +316,16 @@ const App: React.FC = () => {
       </footer>
     </div>
   );
+};
+
+const App: React.FC = () => {
+  const [view, setView] = useState<'home' | 'reader'>('home');
+
+  if (view === 'reader') {
+    return <BookReader onBack={() => setView('home')} />;
+  }
+
+  return <HomePage onOpenReader={() => setView('reader')} />;
 };
 
 export default App;

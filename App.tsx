@@ -1,23 +1,23 @@
 import React, { useState, useMemo } from 'react';
 import { VERSES } from './constants';
 import { Language } from './types';
-import { Search, BookOpen, Heart, Compass, Filter, Sparkles, BookMarked, Quote, LayoutGrid, Table as TableIcon } from 'lucide-react';
+import { Search, Sparkles, Quote, LayoutGrid, Table as TableIcon, Moon, Sun, Flower2, GripHorizontal } from 'lucide-react';
 
-// Enhanced Quran Text Component
+// Elegant Quran Text Component
 const QuranText: React.FC<{ text: string }> = ({ text }) => {
-  // Regex to match derivatives of Taqwa/Muttaqin
   const regex = /((?:و?ل?ب?ف?)(?:المتقين|متقين|اتقوا|تتقون|تتقوا|يتق|اتقى|التقوى|أتقاكم|تقيا|يتقون)(?:\s|$|[^\u0621-\u064A]))/g;
-  
   const parts = text.split(regex);
 
   return (
-    <div className="relative w-full">
-      <p className="font-quran text-xl md:text-2xl leading-[2.4] md:leading-[2.6] text-royal-900 text-center" dir="rtl">
+    <div className="relative w-full py-2">
+      <p className="font-quran text-2xl md:text-3xl leading-[2.6] md:leading-[2.8] text-primary-900 text-center drop-shadow-sm" dir="rtl">
         {parts.map((part, i) => {
           if (regex.test(part)) {
             return (
-              <span key={i} className="text-gold-700 font-bold bg-gold-50/50 rounded px-1 decoration-gold-200 decoration-1 underline-offset-4">
+              <span key={i} className="text-accent-600 font-bold relative inline-block mx-1">
                 {part}
+                {/* Subtle underline decoration */}
+                <span className="absolute -bottom-1 left-0 w-full h-px bg-accent-300 opacity-60"></span>
               </span>
             );
           }
@@ -30,10 +30,10 @@ const QuranText: React.FC<{ text: string }> = ({ text }) => {
 
 const App: React.FC = () => {
   const [searchTerm, setSearchTerm] = useState('');
-  const [selectedPart, setSelectedPart] = useState<number | 'all'>('all');
   const [viewMode, setViewMode] = useState<'grid' | 'table'>('grid');
   const [language, setLanguage] = useState<Language>('ar');
 
+  // Filter Logic (Removed Part filtering)
   const filteredVerses = useMemo(() => {
     return VERSES.filter((verse) => {
       const traitText = verse.trait[language];
@@ -41,317 +41,256 @@ const App: React.FC = () => {
       const categoryText = verse.category[language];
       const sourceText = verse.source[language];
 
-      const matchesSearch = 
+      return (
         traitText.includes(searchTerm) || 
         guidanceText.includes(searchTerm) ||
         verse.verseText.includes(searchTerm) ||
         sourceText.includes(searchTerm) ||
-        categoryText.includes(searchTerm);
-      
-      const matchesPart = selectedPart === 'all' || verse.part === selectedPart;
-
-      return matchesSearch && matchesPart;
+        categoryText.includes(searchTerm)
+      );
     });
-  }, [searchTerm, selectedPart, language]);
+  }, [searchTerm, language]);
 
   // UI Translations
   const uiText = {
     ar: {
-      title: "آيات",
-      titleHighlight: "المتقين",
-      subtitle: "استكشف صفات المتقين ومنهجهم في القرآن الكريم.",
-      searchPlaceholder: "ابحث عن صفة، آية، أو معنى...",
-      all: "الكل",
-      part: "الجزء",
-      resultsList: "قائمة الآيات",
-      resultCount: "نتيجة",
-      noResults: "لا توجد نتائج مطابقة",
-      noResultsDesc: "حاول تغيير كلمات البحث أو الفلتر.",
-      traitLabel: "الصفة الإيمانية",
-      guidanceLabel: "التوجيه العملي",
-      footer: "تم التصميم والتطوير لخدمة كتاب الله",
-      headers: { id: "#", verse: "الآية والمصدر", type: "النوع", trait: "الصفة", guidance: "التوجيه" }
+      title: "منهج المتقين",
+      subtitle: "تأملات في صفات المتقين في القرآن الكريم",
+      searchPlaceholder: "ابحث عن آية أو صفة...",
+      results: "آية مختارة",
+      noResults: "لا توجد نتائج",
+      source: "المصدر",
+      trait: "الصفة",
+      guidance: "العمل",
+      readMore: "اقرأ المزيد",
+      switchLang: "کوردی"
     },
     ku: {
-      title: "ئایەتەکانی",
-      titleHighlight: "تەقواداران",
-      subtitle: "گەڕان بەدوای سیفەت و مەنھەجی تەقواداران لە قورئانی پیرۆزدا.",
-      searchPlaceholder: "گەڕان بەدوای سیفەت، ئایەت، یان مانایەک...",
-      all: "هەمووی",
-      part: "بەشی",
-      resultsList: "لیستی ئایەتەکان",
-      resultCount: "ئەنجام",
+      title: "مەنھەجی تەقواداران",
+      subtitle: "تێڕامان لە سیفەتەکانی تەقواداران لە قورئانی پیرۆزدا",
+      searchPlaceholder: "گەڕان بەدوای ئایەت یان سیفەت...",
+      results: "ئایەتی هەڵبژێردراو",
       noResults: "هیچ ئەنجامێک نەدۆزرایەوە",
-      noResultsDesc: "هەوڵ بدە وشەی گەڕانەکە یان فیلتەرەکە بگۆڕیت.",
-      traitLabel: "سیفەتی ئیمانی",
-      guidanceLabel: "ڕێنمایی کردەیی",
-      footer: "دیزاین و پەرەپێدان بۆ خزمەتی کتێبی خوا",
-      headers: { id: "#", verse: "ئایەت و سەرچاوە", type: "جۆر", trait: "سیفەت", guidance: "ڕێنمایی" }
+      source: "سەرچاوە",
+      trait: "سیفەت",
+      guidance: "کردەوە",
+      readMore: "زیاتر بخوێنەوە",
+      switchLang: "عربي"
     }
   };
 
   const t = uiText[language];
 
-  const parts = [
-    { id: 1, label: `${t.part} ١` },
-    { id: 2, label: `${t.part} ٢` },
-    { id: 3, label: `${t.part} ٣` },
-    { id: 4, label: `${t.part} ٤` },
-    { id: 5, label: `${t.part} ٥` },
-  ];
-
   return (
-    <div className="min-h-screen bg-paper pb-20 overflow-x-hidden selection:bg-gold-200 selection:text-royal-900" dir="rtl">
+    <div className="min-h-screen bg-surface transition-colors duration-500" dir="rtl">
       
-      {/* Hero Header */}
-      <header className="bg-royal-900 text-white relative shadow-xl overflow-hidden">
-        {/* Abstract shapes */}
-        <div className="absolute top-0 right-0 w-96 h-96 bg-royal-800 rounded-full mix-blend-multiply filter blur-3xl opacity-20 -translate-y-1/2 translate-x-1/2"></div>
-        <div className="absolute bottom-0 left-0 w-64 h-64 bg-gold-600 rounded-full mix-blend-multiply filter blur-3xl opacity-10 translate-y-1/2 -translate-x-1/2"></div>
+      {/* Decorative Top Bar */}
+      <div className="h-1.5 w-full bg-gradient-to-r from-primary-800 via-accent-500 to-primary-800"></div>
 
-        <div className="container mx-auto px-4 py-8 md:py-14 relative z-10">
+      {/* Header Section */}
+      <header className="relative pt-12 pb-16 px-4 md:px-8 text-center bg-white border-b border-stone-100">
+        <div className="max-w-4xl mx-auto relative z-10">
           
-          {/* Language Switcher */}
-          <div className="absolute top-4 left-4 z-50">
-            <div className="flex bg-white/10 backdrop-blur-md p-1 rounded-lg border border-white/20 shadow-lg">
-               <button 
-                 onClick={() => setLanguage('ar')}
-                 className={`px-3 py-1.5 rounded-md text-sm font-medium transition-all ${language === 'ar' ? 'bg-gold-500 text-royal-900 shadow-sm' : 'text-white hover:bg-white/10'}`}
-               >
-                 عربي
-               </button>
-               <button 
-                 onClick={() => setLanguage('ku')}
-                 className={`px-3 py-1.5 rounded-md text-sm font-medium transition-all ${language === 'ku' ? 'bg-gold-500 text-royal-900 shadow-sm' : 'text-white hover:bg-white/10'}`}
-               >
-                 کوردی
-               </button>
-            </div>
+          {/* Language Toggle - Minimalist */}
+          <button 
+            onClick={() => setLanguage(prev => prev === 'ar' ? 'ku' : 'ar')}
+            className="absolute top-0 left-0 text-sm font-bold text-primary-900/60 hover:text-primary-900 transition-colors py-1 px-3 border border-stone-200 rounded-full hover:bg-stone-50"
+          >
+            {t.switchLang}
+          </button>
+
+          {/* Logo / Icon */}
+          <div className="mb-6 inline-flex items-center justify-center w-16 h-16 rounded-full bg-accent-50 text-accent-600 mb-6">
+            <Flower2 strokeWidth={1.5} className="w-8 h-8" />
           </div>
 
-          <div className="flex flex-col items-center text-center max-w-4xl mx-auto space-y-5 mt-8 md:mt-4">
-            <div className="inline-flex items-center justify-center p-3 bg-white/5 rounded-2xl border border-white/10 backdrop-blur-sm shadow-glow">
-               <BookOpen className="w-8 h-8 md:w-10 md:h-10 text-gold-400" />
-            </div>
-            
-            <h1 className="text-4xl md:text-6xl font-bold tracking-tight text-white font-ui leading-tight">
-              {t.title} <span className="text-gold-400">{t.titleHighlight}</span>
-            </h1>
-            
-            <p className="text-royal-200 text-base md:text-xl font-light max-w-2xl leading-relaxed px-4">
-              {t.subtitle}
-            </p>
+          <h1 className="text-4xl md:text-5xl font-extrabold text-primary-900 tracking-tight mb-4 font-ui">
+            {t.title}
+          </h1>
+          <p className="text-lg text-slate-500 font-medium max-w-lg mx-auto leading-relaxed">
+            {t.subtitle}
+          </p>
 
-            {/* Controls Bar (Search + Toggles) */}
-            <div className="w-full max-w-2xl mt-6 flex flex-col sm:flex-row gap-3">
-              <div className="relative flex-grow group w-full">
-                <div className="absolute inset-y-0 right-4 flex items-center pointer-events-none">
-                  <Search className="w-5 h-5 text-royal-400 group-focus-within:text-gold-500 transition-colors" />
-                </div>
-                <input
-                  type="text"
-                  placeholder={t.searchPlaceholder}
-                  className="w-full py-4 pr-12 pl-6 rounded-xl bg-white text-royal-900 shadow-lg placeholder-royal-300 focus:outline-none focus:ring-2 focus:ring-gold-500/50 transition-all text-base"
-                  value={searchTerm}
-                  onChange={(e) => setSearchTerm(e.target.value)}
-                />
-              </div>
-
-              {/* View Toggle */}
-              <div className="flex bg-royal-800 p-1 rounded-xl shadow-lg border border-royal-700 justify-center shrink-0">
-                <button
-                  onClick={() => setViewMode('grid')}
-                  className={`p-3.5 md:p-3 rounded-lg transition-all duration-300 ${
-                    viewMode === 'grid' 
-                      ? 'bg-gold-500 text-white shadow-md' 
-                      : 'text-royal-300 hover:text-white hover:bg-royal-700'
-                  }`}
-                  aria-label="Grid View"
-                >
-                  <LayoutGrid className="w-5 h-5" />
-                </button>
-                <button
-                  onClick={() => setViewMode('table')}
-                  className={`p-3.5 md:p-3 rounded-lg transition-all duration-300 ${
-                    viewMode === 'table' 
-                      ? 'bg-gold-500 text-white shadow-md' 
-                      : 'text-royal-300 hover:text-white hover:bg-royal-700'
-                  }`}
-                  aria-label="Table View"
-                >
-                  <TableIcon className="w-5 h-5" />
-                </button>
-              </div>
+          {/* Search Bar - Floating */}
+          <div className="mt-10 max-w-xl mx-auto relative group">
+            <div className="absolute inset-y-0 right-4 flex items-center pointer-events-none">
+              <Search className="w-5 h-5 text-slate-400 group-focus-within:text-accent-500 transition-colors" />
             </div>
+            <input
+              type="text"
+              placeholder={t.searchPlaceholder}
+              className="w-full py-4 pr-12 pl-6 bg-surface border-2 border-stone-100 rounded-2xl text-slate-800 placeholder-slate-400 focus:outline-none focus:border-accent-300 focus:bg-white focus:shadow-lg transition-all duration-300 text-base"
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+            />
           </div>
+        </div>
+        
+        {/* Background Pattern Hint */}
+        <div className="absolute top-0 left-0 w-full h-full overflow-hidden opacity-[0.03] pointer-events-none z-0">
+          <svg className="w-full h-full" viewBox="0 0 100 100" preserveAspectRatio="none">
+             <path d="M0 100 C 20 0 50 0 100 100 Z" fill="currentColor" />
+          </svg>
         </div>
       </header>
 
       {/* Main Content */}
-      <main className="container mx-auto px-4 -mt-6 relative z-20">
+      <main className="container mx-auto px-4 py-12 max-w-6xl">
         
-        {/* Filters */}
-        <div className="flex flex-wrap items-center justify-center gap-2 mb-8 overflow-x-auto pb-2 px-1 scrollbar-hide">
-           <button
-            onClick={() => setSelectedPart('all')}
-            className={`px-5 py-2.5 md:py-2 rounded-full text-sm font-semibold transition-all duration-300 shadow-sm whitespace-nowrap ${
-              selectedPart === 'all'
-                ? 'bg-gold-500 text-white shadow-md ring-2 ring-gold-500 ring-offset-2 ring-offset-paper'
-                : 'bg-white text-royal-600 hover:bg-royal-50 border border-royal-100'
-            }`}
-          >
-            {t.all}
-          </button>
-          {parts.map(part => (
+        {/* Controls Row */}
+        <div className="flex justify-between items-center mb-8 px-2">
+          <div className="flex items-center gap-2 text-primary-900/70">
+            <Sparkles className="w-4 h-4 text-accent-500" />
+            <span className="text-sm font-bold font-mono">{filteredVerses.length} {t.results}</span>
+          </div>
+
+          <div className="flex bg-white p-1 rounded-lg border border-stone-200 shadow-sm">
             <button
-              key={part.id}
-              onClick={() => setSelectedPart(part.id)}
-              className={`px-4 py-2.5 md:py-2 rounded-full text-sm font-medium transition-all duration-300 shadow-sm whitespace-nowrap ${
-                selectedPart === part.id
-                  ? 'bg-royal-700 text-white shadow-md ring-2 ring-royal-700 ring-offset-2 ring-offset-paper'
-                  : 'bg-white text-royal-600 hover:bg-royal-50 border border-royal-100'
-              }`}
+              onClick={() => setViewMode('grid')}
+              className={`p-2 rounded-md transition-all ${viewMode === 'grid' ? 'bg-primary-50 text-primary-700' : 'text-slate-400 hover:text-slate-600'}`}
             >
-              {part.label}
+              <LayoutGrid className="w-5 h-5" />
             </button>
-          ))}
+            <button
+              onClick={() => setViewMode('table')}
+              className={`p-2 rounded-md transition-all ${viewMode === 'table' ? 'bg-primary-50 text-primary-700' : 'text-slate-400 hover:text-slate-600'}`}
+            >
+              <TableIcon className="w-5 h-5" />
+            </button>
+          </div>
         </div>
 
-        {/* Stats */}
-        <div className="flex justify-between items-end mb-4 px-2 border-b border-royal-100 pb-2">
-           <h2 className="text-xl font-bold text-royal-800 flex items-center gap-2">
-             <Sparkles className="w-5 h-5 text-gold-500" />
-             {t.resultsList}
-           </h2>
-           <span className="text-xs font-semibold text-royal-400 bg-royal-50 px-2 py-1 rounded-md">
-              {filteredVerses.length} {t.resultCount}
-           </span>
-        </div>
+        {/* View Content */}
+        {filteredVerses.length > 0 ? (
+          <>
+            {viewMode === 'grid' ? (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                {filteredVerses.map((verse) => (
+                  <div 
+                    key={verse.id} 
+                    className="group bg-white rounded-[2rem] p-6 md:p-8 shadow-elegant border border-transparent hover:border-accent-200 transition-all duration-500 flex flex-col relative overflow-hidden"
+                  >
+                    {/* Decorative Number */}
+                    <div className="absolute top-0 right-0 p-6 opacity-10 font-quran text-8xl text-accent-200 select-none group-hover:opacity-20 transition-opacity">
+                      {verse.id}
+                    </div>
 
-        {/* --- VIEW MODE SWITCHING --- */}
-        {viewMode === 'grid' ? (
-          /* Grid View */
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 md:gap-6">
-            {filteredVerses.map((verse) => (
-              <div 
-                key={verse.id} 
-                className="bg-white rounded-2xl border border-slate-200/60 shadow-card hover:shadow-soft hover:border-gold-200 transition-all duration-300 flex flex-col overflow-hidden group"
-              >
-                {/* Grid Card Header */}
-                <div className="px-4 py-3 md:px-6 md:py-4 flex justify-between items-center bg-gradient-to-r from-slate-50 to-white border-b border-slate-100">
-                   <div className="flex items-center gap-2 md:gap-3">
-                     <span className="flex items-center justify-center w-7 h-7 md:w-8 md:h-8 rounded-full bg-royal-900 text-gold-400 text-xs md:text-sm font-bold shadow-sm">
-                       {verse.id}
-                     </span>
-                     <span className="text-xs md:text-sm font-bold text-royal-700 bg-white border border-royal-100 px-2 py-0.5 md:px-3 md:py-1 rounded-full shadow-sm whitespace-nowrap">
-                       {verse.source[language]}
-                     </span>
-                   </div>
-                   <span className="text-[10px] md:text-xs font-semibold text-royal-500 flex items-center gap-1 bg-royal-50 px-2 py-1 rounded-md">
-                      <Filter className="w-3 h-3" />
-                      {verse.category[language]}
-                   </span>
-                </div>
-                
-                {/* Grid Card Body */}
-                <div className="p-5 md:p-8 flex-grow flex items-center justify-center relative bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-slate-50/50 to-white">
-                  <Quote className="absolute top-3 right-3 md:top-4 md:right-4 w-5 h-5 md:w-6 md:h-6 text-gold-100 rotate-180" />
-                  <QuranText text={verse.verseText} />
-                  <Quote className="absolute bottom-3 left-3 md:bottom-4 md:left-4 w-5 h-5 md:w-6 md:h-6 text-gold-100" />
-                </div>
+                    {/* Header: Source */}
+                    <div className="flex justify-between items-start mb-6 relative z-10">
+                      <span className="inline-block px-3 py-1 rounded-full bg-primary-50 text-primary-700 text-xs font-bold tracking-wide">
+                         {verse.source[language]}
+                      </span>
+                      <span className="text-xs text-slate-400 font-medium bg-stone-50 px-2 py-1 rounded">
+                        {verse.category[language]}
+                      </span>
+                    </div>
 
-                {/* Grid Card Footer */}
-                <div className="bg-slate-50/50 p-4 md:p-5 space-y-3 border-t border-slate-100">
-                  <div className="flex gap-3">
-                    <div className="mt-0.5 min-w-[16px]"><Heart className="w-4 h-4 text-rose-500" /></div>
-                    <div>
-                      <h4 className="text-[10px] font-bold text-royal-400 uppercase tracking-wider mb-0.5">{t.traitLabel}</h4>
-                      <p className="text-sm md:text-base font-medium text-royal-800 leading-relaxed">{verse.trait[language]}</p>
+                    {/* Quran Text */}
+                    <div className="flex-grow flex items-center justify-center mb-8 relative z-10">
+                       <QuranText text={verse.verseText} />
+                    </div>
+
+                    {/* Divider */}
+                    <div className="w-12 h-0.5 bg-accent-200 mx-auto mb-8 rounded-full"></div>
+
+                    {/* Insights Section */}
+                    <div className="space-y-4 relative z-10">
+                      
+                      {/* Trait */}
+                      <div className="bg-stone-50/50 rounded-xl p-4 border border-stone-100/50 hover:bg-stone-50 transition-colors">
+                        <h4 className="flex items-center gap-2 text-xs font-bold text-accent-600 uppercase tracking-wider mb-2">
+                           <div className="w-1.5 h-1.5 rounded-full bg-accent-500"></div>
+                           {t.trait}
+                        </h4>
+                        <p className="text-slate-700 text-sm md:text-base leading-relaxed font-medium">
+                          {verse.trait[language]}
+                        </p>
+                      </div>
+
+                      {/* Guidance */}
+                      <div className="bg-primary-50/30 rounded-xl p-4 border border-primary-50/50 hover:bg-primary-50/50 transition-colors">
+                        <h4 className="flex items-center gap-2 text-xs font-bold text-primary-600 uppercase tracking-wider mb-2">
+                           <div className="w-1.5 h-1.5 rounded-full bg-primary-500"></div>
+                           {t.guidance}
+                        </h4>
+                        <p className="text-slate-600 text-sm md:text-base leading-relaxed italic">
+                          {verse.guidance[language]}
+                        </p>
+                      </div>
+
                     </div>
                   </div>
-                  <div className="w-full h-px bg-slate-200/60"></div>
-                  <div className="flex gap-3">
-                    <div className="mt-0.5 min-w-[16px]"><Compass className="w-4 h-4 text-gold-600" /></div>
-                    <div>
-                      <h4 className="text-[10px] font-bold text-royal-400 uppercase tracking-wider mb-0.5">{t.guidanceLabel}</h4>
-                      <p className="text-sm md:text-base text-royal-600 leading-relaxed italic">{verse.guidance[language]}</p>
-                    </div>
-                  </div>
+                ))}
+              </div>
+            ) : (
+              /* Table View - Clean & Minimal */
+              <div className="bg-white rounded-3xl shadow-elegant overflow-hidden border border-stone-100">
+                <div className="overflow-x-auto">
+                  <table className="w-full text-right">
+                    <thead>
+                      <tr className="bg-stone-50 text-slate-500 text-xs font-bold uppercase tracking-wider border-b border-stone-200">
+                        <th className="py-5 px-6 font-medium w-16 text-center">#</th>
+                        <th className="py-5 px-6 font-medium">{t.source}</th>
+                        <th className="py-5 px-6 font-medium w-2/5">الآية</th>
+                        <th className="py-5 px-6 font-medium w-1/4">{t.trait}</th>
+                        <th className="py-5 px-6 font-medium w-1/4">{t.guidance}</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-stone-100">
+                      {filteredVerses.map((verse) => (
+                        <tr key={verse.id} className="hover:bg-primary-50/10 transition-colors group">
+                          <td className="py-6 px-6 text-center text-slate-300 font-bold group-hover:text-primary-300">
+                            {verse.id}
+                          </td>
+                          <td className="py-6 px-6 align-top">
+                            <span className="text-sm font-bold text-primary-800 bg-primary-50 px-2 py-1 rounded">
+                              {verse.source[language]}
+                            </span>
+                            <div className="mt-2 text-xs text-slate-400">
+                              {verse.category[language]}
+                            </div>
+                          </td>
+                          <td className="py-6 px-6 align-top">
+                             <p className="font-quran text-xl leading-loose text-primary-900">
+                               {verse.verseText}
+                             </p>
+                          </td>
+                          <td className="py-6 px-6 align-top">
+                            <p className="text-sm text-slate-700 leading-relaxed font-medium">
+                              {verse.trait[language]}
+                            </p>
+                          </td>
+                          <td className="py-6 px-6 align-top">
+                            <p className="text-sm text-slate-600 leading-relaxed italic">
+                              {verse.guidance[language]}
+                            </p>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
                 </div>
               </div>
-            ))}
-          </div>
+            )}
+          </>
         ) : (
-          /* Table View */
-          <div className="bg-white rounded-2xl shadow-card border border-royal-100 overflow-hidden">
-            <div className="overflow-x-auto">
-              <table className="w-full min-w-[800px] border-collapse">
-                <thead className="bg-royal-900 text-white">
-                  <tr>
-                    <th className="py-4 px-4 text-right font-bold w-16">{t.headers.id}</th>
-                    <th className="py-4 px-4 text-right font-bold w-1/3">{t.headers.verse}</th>
-                    <th className="py-4 px-4 text-right font-bold w-1/6">{t.headers.type}</th>
-                    <th className="py-4 px-4 text-right font-bold w-1/4">{t.headers.trait}</th>
-                    <th className="py-4 px-4 text-right font-bold w-1/4">{t.headers.guidance}</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-royal-100">
-                  {filteredVerses.map((verse, index) => (
-                    <tr 
-                      key={verse.id} 
-                      className={`hover:bg-gold-50/30 transition-colors ${index % 2 === 0 ? 'bg-white' : 'bg-slate-50/50'}`}
-                    >
-                      <td className="py-4 px-4 align-top">
-                        <span className="flex items-center justify-center w-8 h-8 rounded-full bg-royal-100 text-royal-800 text-sm font-bold">
-                          {verse.id}
-                        </span>
-                      </td>
-                      <td className="py-4 px-4 align-top">
-                         <div className="mb-2">
-                           <span className="inline-block px-2 py-0.5 rounded text-xs font-bold bg-royal-100 text-royal-700">
-                             {verse.source[language]}
-                           </span>
-                         </div>
-                         <div className="text-lg leading-relaxed">
-                            <QuranText text={verse.verseText} />
-                         </div>
-                      </td>
-                      <td className="py-4 px-4 align-top">
-                        <span className="inline-flex items-center gap-1 text-xs font-semibold text-royal-600 bg-white border border-royal-200 px-2 py-1 rounded-md">
-                          {verse.category[language]}
-                        </span>
-                      </td>
-                      <td className="py-4 px-4 align-top">
-                        <p className="text-sm text-royal-900 leading-relaxed font-medium">{verse.trait[language]}</p>
-                      </td>
-                      <td className="py-4 px-4 align-top">
-                        <p className="text-sm text-royal-600 leading-relaxed italic">{verse.guidance[language]}</p>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+          /* Empty State */
+          <div className="flex flex-col items-center justify-center py-24 text-center">
+            <div className="w-16 h-16 bg-stone-100 rounded-full flex items-center justify-center text-stone-400 mb-4">
+               <GripHorizontal className="w-8 h-8" />
             </div>
-          </div>
-        )}
-
-        {/* Empty State */}
-        {filteredVerses.length === 0 && (
-          <div className="flex flex-col items-center justify-center py-16 text-center bg-white rounded-3xl border border-dashed border-royal-200 mx-4">
-            <div className="bg-royal-50 p-4 rounded-full mb-4">
-              <BookMarked className="w-8 h-8 text-royal-300" />
-            </div>
-            <h3 className="text-lg font-bold text-royal-800 mb-1">{t.noResults}</h3>
-            <p className="text-royal-500 text-sm">{t.noResultsDesc}</p>
+            <h3 className="text-xl font-bold text-slate-700 mb-2">{t.noResults}</h3>
+            <p className="text-slate-400 max-w-xs mx-auto">
+              جرب البحث عن كلمة مختلفة أو تأكد من الكتابة الصحيحة.
+            </p>
           </div>
         )}
 
       </main>
 
-      <footer className="mt-20 py-8 text-center border-t border-royal-100 bg-white">
-        <p className="text-royal-400 text-sm px-4">
-           {t.footer}
-        </p>
+      {/* Simple Footer */}
+      <footer className="py-12 text-center text-slate-400 text-sm font-medium">
+        <p>&copy; {new Date().getFullYear()} {t.title}</p>
       </footer>
     </div>
   );

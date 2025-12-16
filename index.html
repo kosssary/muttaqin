@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
     <title>آيات المتقين - المنهج والصفات</title>
     
-    <!-- Google Fonts: Vazirmatn (Excellent for Kurdish/Arabic UI), Amiri (Classic Quranic) -->
+    <!-- Google Fonts: Vazirmatn (Modern UI), Amiri (Quran) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400;1,700&family=Vazirmatn:wght@100..900&display=swap" rel="stylesheet">
@@ -16,40 +16,44 @@
         theme: {
           extend: {
             colors: {
-              royal: {
-                50: '#f0f4f8',
-                100: '#d9e2ec',
-                200: '#bcccdc',
-                300: '#9fb3c8',
-                400: '#829ab1',
-                500: '#627d98',
-                600: '#486581',
-                700: '#334e68',
-                800: '#243b53',
-                900: '#102a43', // Deep Navy
+              // Sophisticated Dark Teal / Slate Palette
+              primary: {
+                50: '#f0f9ff',
+                100: '#e0f2fe',
+                200: '#bae6fd',
+                300: '#7dd3fc',
+                400: '#38bdf8',
+                500: '#0ea5e9',
+                600: '#0284c7',
+                700: '#0369a1',
+                800: '#075985',
+                900: '#0f3958', // Deep Teal/Slate
               },
-              gold: {
-                50: '#fffbf2',
-                100: '#fcf2d9',
-                200: '#f7e3b5',
-                300: '#f2d391',
-                400: '#edc36d',
-                500: '#e8b349', // Main Gold
-                600: '#ba8f3a',
-                700: '#8c6b2c',
-                800: '#5d471d',
-                900: '#2f240f',
+              // Warm Sand/Gold Palette
+              accent: {
+                50: '#fbfaf8',
+                100: '#f5f2eb',
+                200: '#eae0d1',
+                300: '#dbc6a6',
+                400: '#cba578',
+                500: '#b88952', // Muted Gold
+                600: '#9d6e40',
+                700: '#7e5535',
+                800: '#67462f',
+                900: '#543a29',
               },
-              paper: '#faf9f6', // Off-white for background
+              surface: '#FCFCFA', // Very light cream paper
             },
             fontFamily: {
               quran: ['Amiri', 'serif'],
               ui: ['Vazirmatn', 'sans-serif'],
             },
             boxShadow: {
-              'soft': '0 4px 20px -2px rgba(16, 42, 67, 0.08)',
-              'card': '0 0 0 1px rgba(0,0,0,0.03), 0 2px 8px rgba(0,0,0,0.04)',
-              'glow': '0 0 15px rgba(232, 179, 73, 0.2)',
+              'elegant': '0 10px 40px -10px rgba(0,0,0,0.08)',
+              'inner-light': 'inset 0 2px 4px 0 rgba(255, 255, 255, 0.3)',
+            },
+            backgroundImage: {
+              'gradient-radial': 'radial-gradient(var(--tw-gradient-stops))',
             }
           }
         }
@@ -68,7 +72,7 @@
 }
 </script>
 </head>
-  <body class="bg-paper text-royal-900 font-ui antialiased">
+  <body class="bg-surface text-slate-800 font-ui antialiased selection:bg-accent-200 selection:text-primary-900">
     <div id="root"></div>
     <script type="module" src="/index.tsx"></script>
   </body>

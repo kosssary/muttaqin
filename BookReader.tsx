@@ -324,7 +324,7 @@ export const BookReader: React.FC<BookReaderProps> = ({ onBack }) => {
                                  <Quote className="w-6 h-6 text-accent-500 fill-accent-500" />
                               </div>
                               
-                              <p className="text-3xl md:text-5xl font-quote text-primary-900 leading-[1.8] md:leading-[2.2] mb-6 drop-shadow-sm">
+                              <p className="text-3xl md:text-5xl font-quote font-bold text-primary-900 leading-[1.8] md:leading-[2] mb-6 drop-shadow-sm">
                                 "التقوى هي: الخوفُ من الجليل، والعملُ بالتنزيل، والقناعةُ بالقليل، والاستعدادُ ليومِ الرحيل."
                               </p>
                               

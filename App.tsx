@@ -1,7 +1,7 @@
 import React, { useState, useMemo } from 'react';
 import { VERSES } from './constants';
 import { Language } from './types';
-import { Search, Sparkles, Quote, LayoutGrid, Table as TableIcon, Moon, Sun, Flower2, GripHorizontal } from 'lucide-react';
+import { Search, Sparkles, Quote, LayoutGrid, Table as TableIcon, Moon, Sun, Flower2, GripHorizontal, Languages } from 'lucide-react';
 
 // Elegant Quran Text Component
 const QuranText: React.FC<{ text: string }> = ({ text }) => {
@@ -82,7 +82,7 @@ const App: React.FC = () => {
   const t = uiText[language];
 
   return (
-    <div className="min-h-screen bg-surface transition-colors duration-500" dir="rtl">
+    <div className="min-h-screen bg-surface transition-colors duration-500 relative" dir="rtl">
       
       {/* Decorative Top Bar */}
       <div className="h-1.5 w-full bg-gradient-to-r from-primary-800 via-accent-500 to-primary-800"></div>
@@ -91,7 +91,7 @@ const App: React.FC = () => {
       <header className="relative pt-12 pb-16 px-4 md:px-8 text-center bg-white border-b border-stone-100">
         <div className="max-w-4xl mx-auto relative z-10">
           
-          {/* Language Toggle - Minimalist */}
+          {/* Header Language Toggle (Desktop mainly, though visible on mobile) */}
           <button 
             onClick={() => setLanguage(prev => prev === 'ar' ? 'ku' : 'ar')}
             className="absolute top-0 left-0 text-sm font-bold text-primary-900/60 hover:text-primary-900 transition-colors py-1 px-3 border border-stone-200 rounded-full hover:bg-stone-50"
@@ -135,7 +135,7 @@ const App: React.FC = () => {
       </header>
 
       {/* Main Content */}
-      <main className="container mx-auto px-4 py-12 max-w-6xl">
+      <main className="container mx-auto px-4 py-12 max-w-6xl pb-24">
         
         {/* Controls Row */}
         <div className="flex justify-between items-center mb-8 px-2">
@@ -287,6 +287,18 @@ const App: React.FC = () => {
         )}
 
       </main>
+
+      {/* Floating Language Switcher for Mobile */}
+      <button
+        onClick={() => setLanguage(prev => prev === 'ar' ? 'ku' : 'ar')}
+        className="fixed bottom-6 left-6 z-50 p-4 bg-primary-900 text-white rounded-full shadow-2xl hover:bg-primary-800 hover:scale-105 transition-all duration-300 flex items-center gap-2 border border-white/20"
+        aria-label="Switch Language"
+      >
+        <Languages className="w-5 h-5" />
+        <span className="font-bold text-sm">
+          {language === 'ar' ? 'Kurdish' : 'عربي'}
+        </span>
+      </button>
 
       {/* Simple Footer */}
       <footer className="py-12 text-center text-slate-400 text-sm font-medium">

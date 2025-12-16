@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useRef, useEffect } from 'react';
 import { ArrowRight, List, ChevronLeft, Bookmark, ChevronDown, Book, BookOpen, Quote } from 'lucide-react';
 
 interface BookReaderProps {
@@ -69,6 +69,7 @@ const BOOK_DATA = {
 export const BookReader: React.FC<BookReaderProps> = ({ onBack }) => {
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [fontSize, setFontSize] = useState(22);
+  const contentRef = useRef<HTMLDivElement>(null);
   
   // Navigation State - Initialized to null for empty state
   const [activeId, setActiveId] = useState<string | null>(null);
@@ -86,6 +87,38 @@ export const BookReader: React.FC<BookReaderProps> = ({ onBack }) => {
     // On mobile, close sidebar after selection
     if (window.innerWidth < 768) {
       setSidebarOpen(false);
+    }
+    // Scroll to top of content
+    if (contentRef.current) {
+      contentRef.current.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  };
+
+  // --- Logic for Next/Prev Buttons ---
+  // Flatten the TOC to a simple list of navigable items
+  const flatToc = useMemo(() => {
+    const list: { id: string; title: string; groupId?: string }[] = [];
+    BOOK_DATA.toc.forEach(item => {
+      if (item.type === 'single_link') {
+        list.push({ id: item.id, title: item.title });
+      } else if (item.type === 'group' && item.chapters) {
+        item.chapters.forEach(chap => {
+          list.push({ id: chap.id, title: chap.title, groupId: item.id });
+        });
+      }
+    });
+    return list;
+  }, []);
+
+  const currentIndex = activeId ? flatToc.findIndex(item => item.id === activeId) : -1;
+  const prevItem = currentIndex > 0 ? flatToc[currentIndex - 1] : null;
+  const nextItem = currentIndex !== -1 && currentIndex < flatToc.length - 1 ? flatToc[currentIndex + 1] : null;
+
+  const navigateSequential = (item: typeof flatToc[0]) => {
+    handleNavigate(item.id);
+    // Automatically expand the group if the item belongs to a closed group
+    if (item.groupId && !expandedGroups.includes(item.groupId)) {
+      setExpandedGroups(prev => [...prev, item.groupId!]);
     }
   };
 
@@ -260,7 +293,7 @@ export const BookReader: React.FC<BookReaderProps> = ({ onBack }) => {
         </header>
 
         {/* Content Canvas */}
-        <div className="flex-1 overflow-y-auto custom-scrollbar scroll-smooth">
+        <div ref={contentRef} className="flex-1 overflow-y-auto custom-scrollbar scroll-smooth">
           <div className="max-w-3xl mx-auto px-6 py-12 md:py-20 md:px-12">
             
             {activeContent ? (
@@ -378,7 +411,15 @@ export const BookReader: React.FC<BookReaderProps> = ({ onBack }) => {
 
                 {/* Navigation Footer */}
                 <div className="mt-20 flex justify-between items-center pt-8 border-t border-stone-200">
-                  <button className="flex items-center gap-2 text-stone-400 hover:text-primary-700 transition-colors px-4 py-2 rounded-lg">
+                  <button 
+                    onClick={() => prevItem && navigateSequential(prevItem)}
+                    disabled={!prevItem}
+                    className={`flex items-center gap-2 px-4 py-2 rounded-lg transition-colors
+                      ${prevItem 
+                        ? 'text-stone-500 hover:text-primary-700 cursor-pointer' 
+                        : 'text-stone-300 cursor-not-allowed'}
+                    `}
+                  >
                     <ChevronLeft className="w-5 h-5 rotate-180" />
                     <span className="font-ui font-bold text-sm">السابق</span>
                   </button>
@@ -388,9 +429,17 @@ export const BookReader: React.FC<BookReaderProps> = ({ onBack }) => {
                     {BOOK_DATA.bookTitle}
                   </span>
 
-                  <button className="flex items-center gap-2 text-primary-700 hover:text-primary-900 hover:bg-primary-50 px-4 py-2 rounded-lg transition-colors group">
+                  <button 
+                    onClick={() => nextItem && navigateSequential(nextItem)}
+                    disabled={!nextItem}
+                    className={`flex items-center gap-2 px-4 py-2 rounded-lg transition-colors group
+                      ${nextItem 
+                        ? 'text-primary-700 hover:text-primary-900 hover:bg-primary-50 cursor-pointer' 
+                        : 'text-stone-300 cursor-not-allowed'}
+                    `}
+                  >
                     <span className="font-ui font-bold text-sm">التالي</span>
-                    <ChevronLeft className="w-5 h-5 group-hover:-translate-x-1 transition-transform" />
+                    <ChevronLeft className={`w-5 h-5 ${nextItem ? 'group-hover:-translate-x-1 transition-transform' : ''}`} />
                   </button>
                 </div>
 
